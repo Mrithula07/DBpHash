@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DBpHash · Copyright Registry</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #0a0a0f;
+        --surface: #111118;
+        --surface2: #1a1a24;
+        --border: #2a2a38;
+        --accent: #7b61ff;
+        --accent2: #00e5a0;
+        --danger: #ff4d6d;
+        --warn: #ffb347;
+        --text: #e8e8f0;
+        --muted: #6b6b85;
+        --mono: "Space Mono", monospace;
+        --sans: "Syne", sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: var(--sans);
+        min-height: 100vh;
+        overflow-x: hidden;
+      }
+
+      /* ── Grid BG ── */
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        background-image: linear-gradient(
+            rgba(123, 97, 255, 0.04) 1px,
+            transparent 1px
+          ),
+          linear-gradient(90deg, rgba(123, 97, 255, 0.04) 1px, transparent 1px);
+        background-size: 40px 40px;
+        pointer-events: none;
+        z-index: 0;
+      }
+
+      /* ── Header ── */
+      header {
+        position: relative;
+        z-index: 1;
+        padding: 36px 48px 28px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+      .logo-mark {
+        width: 36px;
+        height: 36px;
+        background: var(--accent);
+        border-radius: 8px;
+        display: grid;
+        place-items: center;
+        font-family: var(--mono);
+        font-size: 11px;
+        font-weight: 700;
+        color: #fff;
+        letter-spacing: -0.5px;
+        flex-shrink: 0;
+      }
+      header h1 {
+        font-size: 20px;
+        font-weight: 800;
+        letter-spacing: -0.5px;
+      }
+      header h1 span {
+        color: var(--accent);
+      }
+      .header-badge {
+        margin-left: auto;
+        font-family: var(--mono);
+        font-size: 11px;
+        color: var(--accent2);
+        border: 1px solid rgba(0, 229, 160, 0.25);
+        padding: 4px 10px;
+        border-radius: 100px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .header-badge::before {
+        content: "";
+        width: 6px;
+        height: 6px;
+        background: var(--accent2);
+        border-radius: 50%;
+        animation: blink 2s infinite;
+      }
+      @keyframes blink {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.3;
+        }
+      }
+
+      /* ── Main Layout ── */
+      main {
+        position: relative;
+        z-index: 1;
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 48px 24px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+      }
+
+      /* ── Panel ── */
+      .panel {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        overflow: hidden;
+        transition: border-color 0.2s;
+      }
+      .panel:hover {
+        border-color: rgba(123, 97, 255, 0.4);
+      }
+      .panel-header {
+        padding: 20px 24px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .panel-icon {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        display: grid;
+        place-items: center;
+        font-size: 15px;
+        flex-shrink: 0;
+      }
+      .panel-icon.reg {
+        background: rgba(123, 97, 255, 0.15);
+      }
+      .panel-icon.ver {
+        background: rgba(0, 229, 160, 0.12);
+      }
+      .panel-header h2 {
+        font-size: 15px;
+        font-weight: 600;
+        letter-spacing: 0.2px;
+      }
+      .panel-header p {
+        font-size: 12px;
+        color: var(--muted);
+        margin-top: 2px;
+        font-family: var(--mono);
+      }
+      .panel-body {
+        padding: 24px;
+      }
+
+      /* ── Upload Zone ── */
+      .upload-zone {
+        border: 2px dashed var(--border);
+        border-radius: 12px;
+        padding: 14px 16px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.2s;
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+      }
+      .upload-zone:hover,
+      .upload-zone.dragover {
+        border-color: var(--accent);
+        background: rgba(123, 97, 255, 0.05);
+      }
+      .upload-zone input[type="file"] {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        cursor: pointer;
+        width: 100%;
+        height: 100%;
+      }
+      .upload-zone .upload-icon {
+        font-size: 18px;
+        flex-shrink: 0;
+      }
+      .upload-zone p {
+        font-size: 11px;
+        color: var(--muted);
+        font-family: var(--mono);
+        margin-top: 2px;
+      }
+      .upload-zone strong {
+        color: var(--text);
+        font-family: var(--sans);
+        display: block;
+        font-size: 13px;
+      }
+
+      /* ── Image Preview ── */
+      .img-preview-wrap {
+        display: none;
+        margin-top: 16px;
+        border-radius: 10px;
+        overflow: hidden;
+        border: 1px solid var(--border);
+        position: relative;
+      }
+      .img-preview-wrap img {
+        width: 100%;
+        max-height: 180px;
+        object-fit: cover;
+        display: block;
+      }
+      .img-preview-meta {
+        background: var(--surface2);
+        padding: 10px 14px;
+        font-family: var(--mono);
+        font-size: 11px;
+        color: var(--muted);
+        display: flex;
+        justify-content: space-between;
+      }
+      .img-preview-meta span {
+        color: var(--text);
+      }
+
+      /* ── Button ── */
+      .btn {
+        margin-top: 16px;
+        width: 100%;
+        padding: 13px;
+        border: none;
+        border-radius: 10px;
+        font-family: var(--sans);
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        position: relative;
+        overflow: hidden;
+        transition: opacity 0.2s, transform 0.1s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+      }
+      .btn:active {
+        transform: scale(0.98);
+      }
+      .btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+      .btn-reg {
+        background: var(--accent);
+        color: #fff;
+      }
+      .btn-ver {
+        background: var(--accent2);
+        color: #0a0a0f;
+      }
+      .btn .spinner {
+        width: 14px;
+        height: 14px;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        border-top-color: #fff;
+        border-radius: 50%;
+        animation: spin 0.7s linear infinite;
+        display: none;
+      }
+      .btn-ver .spinner {
+        border-color: rgba(0, 0, 0, 0.3);
+        border-top-color: #000;
+      }
+      .btn.loading .spinner {
+        display: block;
+      }
+      .btn.loading .btn-text {
+        opacity: 0.7;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      /* ── Result Card ── */
+      .result-card {
+        margin-top: 20px;
+        border-radius: 12px;
+        overflow: hidden;
+        border: 1px solid var(--border);
+        display: none;
+        animation: slideUp 0.3s ease;
+      }
+      @keyframes slideUp {
+        from {
+          opacity: 0;
+          transform: translateY(12px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .result-header {
+        padding: 14px 18px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 700;
+        font-size: 14px;
+      }
+      .result-header .status-icon {
+        font-size: 18px;
+      }
+      .result-header .status-label {
+        flex: 1;
+      }
+      .result-header .status-tag {
+        font-family: var(--mono);
+        font-size: 11px;
+        padding: 3px 8px;
+        border-radius: 100px;
+        font-weight: 400;
+      }
+
+      .result-card.success .result-header {
+        background: rgba(0, 229, 160, 0.1);
+        border-bottom: 1px solid rgba(0, 229, 160, 0.2);
+        color: var(--accent2);
+      }
+      .result-card.success .status-tag {
+        background: rgba(0, 229, 160, 0.15);
+        color: var(--accent2);
+      }
+
+      .result-card.error .result-header {
+        background: rgba(255, 77, 109, 0.08);
+        border-bottom: 1px solid rgba(255, 77, 109, 0.2);
+        color: var(--danger);
+      }
+      .result-card.error .status-tag {
+        background: rgba(255, 77, 109, 0.15);
+        color: var(--danger);
+      }
+
+      .result-card.warn .result-header {
+        background: rgba(255, 179, 71, 0.08);
+        border-bottom: 1px solid rgba(255, 179, 71, 0.2);
+        color: var(--warn);
+      }
+      .result-card.warn .status-tag {
+        background: rgba(255, 179, 71, 0.15);
+        color: var(--warn);
+      }
+
+      .result-body {
+        padding: 16px 18px;
+        background: var(--surface2);
+      }
+      .result-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        padding: 8px 0;
+        border-bottom: 1px solid var(--border);
+        gap: 12px;
+      }
+      .result-row:last-child {
+        border-bottom: none;
+      }
+      .result-key {
+        font-family: var(--mono);
+        font-size: 11px;
+        color: var(--muted);
+        flex-shrink: 0;
+        margin-top: 1px;
+      }
+      .result-val {
+        font-family: var(--mono);
+        font-size: 12px;
+        color: var(--text);
+        text-align: right;
+        word-break: break-all;
+      }
+      .result-val.hash {
+        font-size: 10px;
+        color: var(--muted);
+        max-width: 240px;
+      }
+      .result-val .pill {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 100px;
+        font-size: 11px;
+      }
+      .pill-green {
+        background: rgba(0, 229, 160, 0.15);
+        color: var(--accent2);
+      }
+      .pill-red {
+        background: rgba(255, 77, 109, 0.15);
+        color: var(--danger);
+      }
+
+      /* ── Similarity Bar ── */
+      .similarity-bar-wrap {
+        margin-top: 4px;
+      }
+      .similarity-bar-bg {
+        height: 6px;
+        border-radius: 3px;
+        background: var(--border);
+        overflow: hidden;
+      }
+      .similarity-bar-fill {
+        height: 100%;
+        border-radius: 3px;
+        transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        background: var(--accent2);
+      }
+      .similarity-bar-fill.low {
+        background: var(--accent2);
+      }
+      .similarity-bar-fill.mid {
+        background: var(--warn);
+      }
+      .similarity-bar-fill.high {
+        background: var(--danger);
+      }
+      .similarity-label {
+        display: flex;
+        justify-content: space-between;
+        font-family: var(--mono);
+        font-size: 10px;
+        color: var(--muted);
+        margin-bottom: 4px;
+      }
+
+      /* ── Toast / Modal ── */
+      .toast-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.7);
+        backdrop-filter: blur(6px);
+        z-index: 999;
+        display: none;
+        place-items: center;
+      }
+      .toast-overlay.show {
+        display: grid;
+      }
+      .toast-box {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 40px 36px;
+        text-align: center;
+        max-width: 360px;
+        width: 90%;
+        animation: popIn 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+      }
+      @keyframes popIn {
+        from {
+          opacity: 0;
+          transform: scale(0.85);
+        }
+        to {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+      .toast-title {
+        font-size: 22px;
+        font-weight: 800;
+        margin-bottom: 8px;
+      }
+      .toast-title.ok {
+        color: var(--accent2);
+      }
+      .toast-title.fail {
+        color: var(--danger);
+      }
+      .toast-msg {
+        font-size: 14px;
+        color: var(--muted);
+        font-family: var(--mono);
+        line-height: 1.6;
+      }
+      .toast-score {
+        margin: 18px 0;
+        font-size: 40px;
+        font-weight: 800;
+        font-family: var(--mono);
+        letter-spacing: -2px;
+      }
+      .toast-score.ok {
+        color: var(--accent2);
+      }
+      .toast-score.fail {
+        color: var(--danger);
+      }
+      .toast-close {
+        margin-top: 20px;
+        padding: 10px 28px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--surface2);
+        color: var(--text);
+        font-family: var(--sans);
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.15s;
+      }
+      .toast-close:hover {
+        background: var(--border);
+      }
+
+      /* ── Responsive ── */
+      @media (max-width: 700px) {
+        main {
+          grid-template-columns: 1fr;
+        }
+        header {
+          padding: 20px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="logo-mark">DBp#</div>
+      <div>
+        <h1><span>DBp</span>Hash Registry</h1>
+      </div>
+      <div class="header-badge">Backend Online</div>
+    </header>
+
+    <main>
+      <!-- REGISTER PANEL -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-icon reg">🔏</div>
+          <div>
+            <h2>Register Image</h2>
+            <p>Hash &amp; store on-chain via IPFS</p>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div class="upload-zone" id="regZone">
+            <input
+              type="file"
+              id="registerFile"
+              accept="image/*"
+              onchange="previewImage('registerFile','regPreview','regFileName','regFileSize')"
+            />
+            <div class="upload-icon">🖼️</div>
+            <strong>Drop image or click to browse</strong>
+            <p>PNG, JPG, WEBP supported</p>
+          </div>
+          <div class="img-preview-wrap" id="regPreview">
+            <img id="regPreviewImg" src="" alt="preview" />
+            <div class="img-preview-meta">
+              <span id="regFileName">—</span>
+              <span id="regFileSize">—</span>
+            </div>
+          </div>
+          <button class="btn btn-reg" onclick="registerImage()" id="regBtn">
+            <span class="spinner"></span>
+            <span class="btn-text">Register Image</span>
+          </button>
+          <div class="result-card" id="regResult"></div>
+        </div>
+      </div>
+
+      <!-- VERIFY PANEL -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-icon ver">🔍</div>
+          <div>
+            <h2>Verify Image</h2>
+            <p>Check similarity against registry</p>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div class="upload-zone" id="verZone">
+            <input
+              type="file"
+              id="verifyFile"
+              accept="image/*"
+              onchange="previewImage('verifyFile','verPreview','verFileName','verFileSize')"
+            />
+            <div class="upload-icon">🔎</div>
+            <strong>Drop image or click to browse</strong>
+            <p>PNG, JPG, WEBP supported</p>
+          </div>
+          <div class="img-preview-wrap" id="verPreview">
+            <img id="verPreviewImg" src="" alt="preview" />
+            <div class="img-preview-meta">
+              <span id="verFileName">—</span>
+              <span id="verFileSize">—</span>
+            </div>
+          </div>
+          <button class="btn btn-ver" onclick="verifyImage()" id="verBtn">
+            <span class="spinner"></span>
+            <span class="btn-text">Verify Image</span>
+          </button>
+          <div class="result-card" id="verResult"></div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Toast Modal -->
+    <div class="toast-overlay" id="toastOverlay" onclick="closeToast()">
+      <div class="toast-box" onclick="event.stopPropagation()">
+        <div class="toast-title" id="toastTitle"></div>
+        <div class="toast-score" id="toastScore" style="display: none"></div>
+        <div class="toast-msg" id="toastMsg"></div>
+        <button class="toast-close" onclick="closeToast()">Close</button>
+      </div>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
